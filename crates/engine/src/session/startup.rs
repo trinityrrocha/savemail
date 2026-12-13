@@ -119,6 +119,7 @@ impl Session {
             oauth_available: Vec::new(),
             portable: false,
             jmap_only: false,
+            pop_setup: false,
             print_fonts: None,
             print_fallbacks: Vec::new(),
             print_typeface: None,

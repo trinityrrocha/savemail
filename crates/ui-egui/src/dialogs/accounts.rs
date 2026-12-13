@@ -20,6 +20,7 @@ pub use forms::*;
 
 pub(super) fn draw(ui: &mut Ui, d: &mut Dialog, s: &Session, t: &Tokens, acts: &mut Vec<Action>) -> bool {
     match d {
+        Dialog::AddAccount(f) if s.pop_setup && !f.calendar_only => adding::pop_setup(ui, f, s, t, acts),
         Dialog::AddAccount(f) if f.calendar_only => super::dav::add_calendar_only(ui, f, t, acts),
         Dialog::AddAccount(f) => add_account(ui, f, s, t, acts),
         Dialog::Password { account, email, user, password, remember } => {

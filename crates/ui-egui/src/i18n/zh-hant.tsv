@@ -907,6 +907,17 @@ letter	Sun	日
 	This takes the place of everything MailCraft keeps in this browser now: its accounts, their settings and their mail. Each account's password is asked for again.	這會取代 MailCraft 目前在此瀏覽器中保存的所有內容：帳戶、其設定及郵件。每個帳戶的密碼都需要重新輸入。
 	Restore from a backup…	從備份還原…
 	Restore from backup	從備份還原
+	Offline backup	離線備份
+	Cloud backup	雲端備份
+	Cloud account email	雲端帳戶電子郵件地址
+	Two-factor code (if required)	雙重驗證代碼（若需要）
+	Download backup	下載備份
+	Sign in to OneDrive	登入 OneDrive
+	Downloading backup…	正在下載備份…
+	Backup verified and ready to restore	備份已驗證，可以還原
+	Uploading backup…	正在上傳備份…
+	Backup uploaded	備份已上傳
+	IMAP is disabled.	IMAP 已停用。
 	The two passwords aren't the same.	兩次輸入的密碼不一致。
 	Save backup	儲存備份
 	The file can't be opened without this password: MailCraft can't recover it.	沒有此密碼就無法開啟該檔案：MailCraft 無法找回密碼。

@@ -899,6 +899,17 @@
 	This takes the place of everything MailCraft keeps in this browser now: its accounts, their settings and their mail. Each account's password is asked for again.	Ez felülír minden adatot, amelyet a MailCraft jelenleg ebben a böngészőben tárol: a fiókokat, azok beállításait és leveleit. Minden fiók jelszavát újra meg kell adnod.
 	Restore from a backup…	Visszaállítás biztonsági mentésből…
 	Restore from backup	Visszaállítás biztonsági mentésből
+	Offline backup	Helyi biztonsági mentés
+	Cloud backup	Felhőbeli biztonsági mentés
+	Cloud account email	A felhőfiók e-mail-címe
+	Two-factor code (if required)	Kétlépcsős kód (ha szükséges)
+	Download backup	Biztonsági mentés letöltése
+	Sign in to OneDrive	Bejelentkezés a OneDrive-ba
+	Downloading backup…	Biztonsági mentés letöltése…
+	Backup verified and ready to restore	A mentés ellenőrizve, visszaállításra kész
+	Uploading backup…	Biztonsági mentés feltöltése…
+	Backup uploaded	Biztonsági mentés feltöltve
+	IMAP is disabled.	Az IMAP le van tiltva.
 	The two passwords aren't the same.	A két jelszó nem egyezik.
 	Save backup	Biztonsági mentés mentése
 	The file can't be opened without this password: MailCraft can't recover it.	A fájl e jelszó nélkül nem nyitható meg. A MailCraft nem tudja visszaállítani a jelszót.

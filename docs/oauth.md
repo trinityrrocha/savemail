@@ -6,8 +6,35 @@ Gmail or Google Workspace account, for users whose Outlook.com account won't con
 organisations whose work or school accounts need MailCraft approved.
 
 Microsoft and Google ask mail apps to sign in through the browser. MailCraft does this the way
-RFC 8252 describes for native apps, with PKCE (RFC 7636): a one-time code that stops another
-program from taking over the sign-in.
+RFC 8252 describes for native apps, with PKCE (RFC 7636) to protect the sign-in code.
+
+## Desktop mailbox backups
+
+The first-run account form sets the incoming and outgoing host to `mail.<email-domain>`, with
+POP3 on port 995 and SMTP on port 465, both using implicit TLS. Account settings let you change
+the POP server retention from 30 days to any value from 1 through 30. Existing IMAP data is
+available locally and the desktop does not connect to its IMAP servers.
+
+On first run, choose **New data file** or **Restore from backup**. An offline restore accepts a
+local `.mailcraft` backup or an Outlook `.pst`. Save an offline backup by copying the original
+`.mailcraft` file while MailCraft is fully closed. To create a cloud copy, open a POP account's
+settings and select **Cloud backup**. A cloud restore finds the backup by the mailbox address,
+which can differ from the email used to sign in to storage. The per-mailbox backup includes the
+native database and the POP retention setting. The password for incoming and outgoing mail is
+entered again during restoration.
+
+- For **OneDrive**, register the desktop application as described below, add the delegated Microsoft
+  Graph permission `Files.ReadWrite.AppFolder`, and grant consent. Use the same app registration
+  on the computer that backs up and the one that restores so they use the same OneDrive app
+  folder. Microsoft handles sign-in and any second factor in the system browser.
+- For **MEGA**, install a current version of [rclone](https://rclone.org/downloads/) with the MEGA
+  backend and make `rclone` available on the system `PATH`. The backup folder is inside
+  `MailCraft` on the signed-in drive. The MEGA address, password and optional second factor code
+  are used for the requested transfer.
+
+The mailbox address is the cloud folder name. A restore also looks for the name with `@` replaced
+by a dot. An upload publishes the current backup settings after the new database is available.
+Cloud backups are started manually in this build and send a full copy of the mailbox database.
 
 ## What a build needs
 

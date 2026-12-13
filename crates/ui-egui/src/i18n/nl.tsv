@@ -900,6 +900,17 @@ month	May	mei
 	This takes the place of everything MailCraft keeps in this browser now: its accounts, their settings and their mail. Each account's password is asked for again.	Dit vervangt alles wat MailCraft nu in deze browser bewaart: de accounts, hun instellingen en hun e-mail. Het wachtwoord van elk account wordt opnieuw gevraagd.
 	Restore from a backup…	Herstellen vanuit een back-up…
 	Restore from backup	Herstellen vanuit back-up
+	Offline backup	Lokale back-up
+	Cloud backup	Cloudback-up
+	Cloud account email	E-mailadres van het cloudaccount
+	Two-factor code (if required)	Tweestapscode (indien vereist)
+	Download backup	Back-up downloaden
+	Sign in to OneDrive	Aanmelden bij OneDrive
+	Downloading backup…	Back-up downloaden…
+	Backup verified and ready to restore	Back-up gecontroleerd en klaar voor herstel
+	Uploading backup…	Back-up uploaden…
+	Backup uploaded	Back-up geüpload
+	IMAP is disabled.	IMAP is uitgeschakeld.
 	The two passwords aren't the same.	De twee wachtwoorden zijn niet gelijk.
 	Save backup	Back-up opslaan
 	The file can't be opened without this password: MailCraft can't recover it.	Het bestand kan niet worden geopend zonder dit wachtwoord: MailCraft kan het niet herstellen.

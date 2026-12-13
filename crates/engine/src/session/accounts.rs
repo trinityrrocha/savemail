@@ -20,6 +20,16 @@ pub use importing::{Changes, ImportState, Imports};
 pub use mailbox_settings::{Compacting, Compaction, IDLE_AFTER_S, ReplyTime};
 pub use trusting::{ProviderServers, TrustedCertificate};
 
+pub(crate) const POP_RETENTION_DAYS: u32 = 30;
+
+pub(super) fn require_pop_retention(config: &mut AccountConfig) {
+    if config.pop.is_some() {
+        config.pop_delete = false;
+        config.pop_keep_days = Some(config.pop_keep_days.filter(|days| *days > 0).unwrap_or(POP_RETENTION_DAYS).min(POP_RETENTION_DAYS));
+        config.pop_delete_with_trash = false;
+    }
+}
+
 /// A local account with more messages than this keeps the counts it saved when it opens, rather
 /// than reading every folder to count them.
 const RECOUNT_MAX: u64 = 50_000;
@@ -62,6 +72,31 @@ pub(crate) struct Exporting {
 }
 
 impl Session {
+    pub fn enable_pop_setup(&mut self) {
+        self.pop_setup = true;
+        for account in &mut self.accounts {
+            require_pop_retention(&mut account.config);
+        }
+    }
+
+    /// The POP3 and SMTP host for an address entered in desktop setup.
+    pub fn pop_setup_host(email: &str) -> Option<String> {
+        let email = email.trim();
+        if !mailcraft_model::addr::is_valid_email(email) {
+            return None;
+        }
+        let (_, domain) = email.rsplit_once('@')?;
+        let valid = domain.len() <= 248
+            && domain.split('.').all(|part| {
+                !part.is_empty()
+                    && part.len() <= 63
+                    && !part.starts_with('-')
+                    && !part.ends_with('-')
+                    && part.bytes().all(|byte| byte.is_ascii_alphanumeric() || byte == b'-')
+            });
+        valid.then(|| format!("mail.{}", domain.to_ascii_lowercase()))
+    }
+
     /// The accounts the cache keeps, with their folders. Remote ones get a `Start` job (password
     /// from the keychain); local ones are counted again, unless big; what's already cached isn't new.
     pub(super) fn load_accounts(&mut self) {

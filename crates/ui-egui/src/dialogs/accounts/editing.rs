@@ -9,6 +9,11 @@ use mailcraft_engine::model::ServerConfig;
 pub(super) fn edit_account(ui: &mut Ui, f: &mut EditForm, s: &Session, t: &Tokens, acts: &mut Vec<Action>) -> bool {
     ui.set_width(crate::sizes::DIALOG_M);
     title(ui, t, "Account settings");
+    if s.pop_setup && s.account(&f.account).is_some_and(|a| a.config.is_imap()) {
+        about(ui, t, tl!("IMAP is disabled."));
+        let (close, cancel) = buttons(ui, t, "Close", true);
+        return !close && !cancel;
+    }
     // Save's check answered: saved as it was checked, once it passed; else scrolled to what
     // it said.
     if let Some((c, checked)) = f.check.fresh(s) {
@@ -92,7 +97,25 @@ pub(super) fn edit_account(ui: &mut Ui, f: &mut EditForm, s: &Session, t: &Token
         // As when it was added: in a part of its own, closed, saying what it's set to.
         if f.pop.is_some() {
             ui.add_space(6.0);
-            f.pop_keep.ui(ui, t);
+            if s.pop_setup {
+                f.pop_keep.retention_ui(ui);
+                if let Some(account) = s.account(&f.account) {
+                    disclosure(ui, t, &mut f.cloud_open, "Cloud backup", None);
+                    if f.cloud_open {
+                        ui.add_enabled_ui(!f.cloud_uploading, |ui| {
+                            super::adding::cloud_login_fields(ui, &mut f.cloud);
+                            if ui.add_enabled(f.cloud.ready(), egui::Button::new(tl!("Back up"))).clicked() {
+                                acts.push(Action::UploadMailbox(f.account.clone(), f.cloud.take_login(&account.config.email), ui.ctx().clone()));
+                            }
+                        });
+                        if f.cloud_uploading {
+                            ui.label(tl!("Uploading backup…"));
+                        }
+                    }
+                }
+            } else {
+                f.pop_keep.ui(ui, t);
+            }
         }
     }
     if f.pop.is_none() {

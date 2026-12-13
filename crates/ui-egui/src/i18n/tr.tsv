@@ -899,6 +899,17 @@
 	This takes the place of everything MailCraft keeps in this browser now: its accounts, their settings and their mail. Each account's password is asked for again.	Bu, MailCraft'ın şu anda bu tarayıcıda tuttuğu her şeyin yerini alır: hesaplar, ayarları ve postaları. Her hesabın parolası yeniden sorulur.
 	Restore from a backup…	Bir yedekten geri yükle…
 	Restore from backup	Yedekten geri yükle
+	Offline backup	Yerel yedek
+	Cloud backup	Bulut yedeği
+	Cloud account email	Bulut hesabının e-posta adresi
+	Two-factor code (if required)	İki faktörlü doğrulama kodu (gerekirse)
+	Download backup	Yedeği indir
+	Sign in to OneDrive	OneDrive'da oturum aç
+	Downloading backup…	Yedek indiriliyor…
+	Backup verified and ready to restore	Yedek doğrulandı ve geri yüklemeye hazır
+	Uploading backup…	Yedek yükleniyor…
+	Backup uploaded	Yedek yüklendi
+	IMAP is disabled.	IMAP devre dışı.
 	The two passwords aren't the same.	İki parola aynı değil.
 	Save backup	Yedeği kaydet
 	The file can't be opened without this password: MailCraft can't recover it.	Dosya bu parola olmadan açılamaz: MailCraft parolayı kurtaramaz.

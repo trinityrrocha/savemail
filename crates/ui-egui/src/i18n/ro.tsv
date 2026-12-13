@@ -897,6 +897,17 @@
 	This takes the place of everything MailCraft keeps in this browser now: its accounts, their settings and their mail. Each account's password is asked for again.	Acest lucru înlocuiește tot ce păstrează MailCraft acum în acest browser: conturile, setările lor și mailurile lor. Parola fiecărui cont va fi cerută din nou.
 	Restore from a backup…	Restaurează dintr-un backup…
 	Restore from backup	Restaurează din backup
+	Offline backup	Backup local
+	Cloud backup	Backup în cloud
+	Cloud account email	Adresa de e-mail a contului din cloud
+	Two-factor code (if required)	Cod de autentificare în doi pași (dacă este necesar)
+	Download backup	Descarcă backupul
+	Sign in to OneDrive	Conectează-te la OneDrive
+	Downloading backup…	Se descarcă backupul…
+	Backup verified and ready to restore	Backup verificat și gata de restaurare
+	Uploading backup…	Se încarcă backupul…
+	Backup uploaded	Backup încărcat
+	IMAP is disabled.	IMAP este dezactivat.
 	The two passwords aren't the same.	Cele două parole nu coincid.
 	Save backup	Salvează backup
 	The file can't be opened without this password: MailCraft can't recover it.	Fișierul nu poate fi deschis fără această parolă: MailCraft nu o poate recupera.

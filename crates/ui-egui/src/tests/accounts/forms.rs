@@ -94,6 +94,28 @@ fn session() -> Session {
     Session::open(None, Clock::new(NOW, 0))
 }
 
+#[test]
+fn desktop_pop_setup_shows_credentials_and_recovery_sources() {
+    let mut s = session();
+    s.enable_pop_setup();
+    let mut form = add("sales@example.org", false, |_| {});
+    let first = look(&s, &mut form, None);
+    for text in ["Email address", "Password", "New data file", "Restore from backup", "mail.example.org · POP3 995 · SMTP 465 · SSL/TLS"] {
+        assert!(first.has(text), "{text}:\n{}", first.dump());
+    }
+    for text in ["Server settings", "Your name", "IMAP and SMTP"] {
+        assert!(!first.has(text), "{text}:\n{}", first.dump());
+    }
+    let mut form = add("sales@example.org", false, |f| {
+        f.restore = true;
+        f.restore_cloud = true;
+    });
+    let cloud = look(&s, &mut form, None);
+    for text in ["Offline backup", "Cloud backup", "OneDrive", "MEGA", "Sign in to OneDrive"] {
+        assert!(cloud.has(text), "{text}:\n{}", cloud.dump());
+    }
+}
+
 fn add(email: &str, advanced: bool, fill: impl FnOnce(&mut AccountForm)) -> Dialog {
     let mut d = Dialog::add_account_with(email, advanced);
     if let Dialog::AddAccount(f) = &mut d {

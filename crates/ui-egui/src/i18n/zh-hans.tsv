@@ -910,6 +910,17 @@ month	May	5月
 	This takes the place of everything MailCraft keeps in this browser now: its accounts, their settings and their mail. Each account's password is asked for again.	这将替换 MailCraft 目前在此浏览器中保存的所有内容：帐户、其设置及邮件。每个帐户的密码都需要重新输入。
 	Restore from a backup…	从备份还原…
 	Restore from backup	从备份还原
+	Offline backup	离线备份
+	Cloud backup	云备份
+	Cloud account email	云账户电子邮件地址
+	Two-factor code (if required)	双重验证代码（如需）
+	Download backup	下载备份
+	Sign in to OneDrive	登录 OneDrive
+	Downloading backup…	正在下载备份…
+	Backup verified and ready to restore	备份已验证，可以还原
+	Uploading backup…	正在上传备份…
+	Backup uploaded	备份已上传
+	IMAP is disabled.	IMAP 已禁用。
 	The two passwords aren't the same.	两次输入的密码不一致。
 	Save backup	保存备份
 	The file can't be opened without this password: MailCraft can't recover it.	没有此密码就无法打开该文件：MailCraft 无法找回密码。

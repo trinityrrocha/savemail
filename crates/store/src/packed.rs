@@ -40,6 +40,7 @@ mod names;
 mod open;
 mod owner;
 mod shrink;
+mod snapshot;
 use commit::*;
 pub use compact::fuzz_data_file;
 use health::*;

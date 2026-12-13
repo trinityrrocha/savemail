@@ -305,8 +305,18 @@ pub(super) fn new_account(s: &Session, v: &Value) -> Result<NewAccount, CmdError
     if s.jmap_only && jmap.is_none() {
         return Err(CmdError::Params("in the browser, MailCraft works with JMAP accounts only".into()));
     }
+    let setup_host = if s.pop_setup && !local {
+        if jmap.is_some() || graph.is_some() || ews.is_some() || p::str(v, "oauth").is_some() {
+            return Err(CmdError::Disabled("new email accounts in this copy use POP3 and SMTP".into()));
+        }
+        Some(Session::pop_setup_host(email).ok_or_else(|| CmdError::Params("a valid email address is required".into()))?)
+    } else {
+        None
+    };
     // `pop`: true to download mail over POP3 (popHost, popPort, popSecurity) and send over SMTP.
-    let pop = if p::bool(v, "pop").unwrap_or(false) {
+    let pop = if let Some(host) = &setup_host {
+        Some(ServerConfig { host: host.clone(), port: 995, security: Security::Tls })
+    } else if p::bool(v, "pop").unwrap_or(false) {
         let host = match guess.imap.host.strip_prefix("imap.") {
             Some(rest) => format!("pop.{rest}"),
             None => guess.imap.host.clone(),
@@ -329,7 +339,13 @@ pub(super) fn new_account(s: &Session, v: &Value) -> Result<NewAccount, CmdError
         email: email.to_string(),
         username: p::str(v, "username").map(str::to_string).unwrap_or(guess.username.clone()),
         imap: if plain || pop.is_some() { ServerConfig::default() } else { server(v, "imap", &guess.imap)? },
-        smtp: if plain { ServerConfig::default() } else { server(v, "smtp", &guess.smtp)? },
+        smtp: if let Some(host) = &setup_host {
+            ServerConfig { host: host.clone(), port: 465, security: Security::Tls }
+        } else if plain {
+            ServerConfig::default()
+        } else {
+            server(v, "smtp", &guess.smtp)?
+        },
         smtp_username: None,
         sign_in: mailcraft_model::SignInMethod::default(),
         smtp_sign_in: mailcraft_model::SignInMethod::default(),
@@ -391,6 +407,16 @@ pub(super) fn new_account(s: &Session, v: &Value) -> Result<NewAccount, CmdError
     }
     // The outgoing server's own sign-in (IMAP or POP with SMTP).
     let mut config = config;
+    if setup_host.is_some() {
+        config.pop_delete = false;
+        config.pop_keep_days = Some(if p::str(v, "pst").is_some_and(|path| !path.trim().is_empty()) {
+            v.get("popRestoreDays").and_then(Value::as_u64).and_then(|n| u32::try_from(n).ok()).filter(|n| (1..=30).contains(n)).unwrap_or(30)
+        } else {
+            30
+        });
+        config.pop_delete_with_trash = false;
+        config.online_only = false;
+    }
     sign_in_methods(v, &mut config)?;
     let smtp_password = smtp_sign_in(v, &mut config, true)?;
     // `pst`: an existing data file whose mail comes into the account first. Checked before the
@@ -525,6 +551,9 @@ pub(super) fn update_account(s: &mut Session, v: &Value) -> CmdResult {
 pub(super) fn updated_account(s: &Session, v: &Value) -> Result<(AccountConfig, Option<String>), CmdError> {
     let id = p::req_str(v, "account")?;
     let mut c = s.config_of(id)?;
+    if s.pop_setup && c.is_imap() {
+        return Err(CmdError::Disabled("IMAP is disabled in this copy of MailCraft".into()));
+    }
     if c.is_local() && !c.is_calendar_only() {
         return Err(CmdError::Params("the sample mailbox has no server settings".into()));
     }
@@ -559,6 +588,9 @@ pub(super) fn updated_account(s: &Session, v: &Value) -> Result<(AccountConfig, 
         Some(Value::String(_) | Value::Null) => c.jmap = None,
         _ => {}
     }
+    if s.pop_setup && (c.is_imap() || (c.pop.is_some() && c.jmap.is_some())) {
+        return Err(CmdError::Disabled("this account cannot change its mail protocol".into()));
+    }
     if let Some(u) = p::str(v, "ews").map(str::trim).filter(|u| !u.is_empty())
         && c.ews.is_some()
     {
@@ -572,14 +604,23 @@ pub(super) fn updated_account(s: &Session, v: &Value) -> Result<(AccountConfig, 
     if let Some(pop) = c.pop.clone() {
         c.pop = Some(server(v, "pop", &pop)?);
         c.smtp = server(v, "smtp", &c.smtp)?;
-        if let Some(d) = p::bool(v, "popDelete") {
-            c.pop_delete = d;
-        }
-        if let Some(n) = v.get("popKeepDays").and_then(serde_json::Value::as_u64) {
-            c.pop_keep_days = (n > 0).then(|| u32::try_from(n).unwrap_or(u32::MAX));
-        }
-        if let Some(d) = p::bool(v, "popDeleteWithTrash") {
-            c.pop_delete_with_trash = d;
+        if s.pop_setup {
+            if let Some(days) = v.get("popKeepDays") {
+                let days = days.as_u64().and_then(|n| u32::try_from(n).ok()).filter(|n| (1..=30).contains(n));
+                c.pop_keep_days = Some(days.ok_or_else(|| CmdError::Params("POP3 retention must be between 1 and 30 days".into()))?);
+            }
+            c.pop_delete = false;
+            c.pop_delete_with_trash = false;
+        } else {
+            if let Some(d) = p::bool(v, "popDelete") {
+                c.pop_delete = d;
+            }
+            if let Some(n) = v.get("popKeepDays").and_then(serde_json::Value::as_u64) {
+                c.pop_keep_days = (n > 0).then(|| u32::try_from(n).unwrap_or(u32::MAX));
+            }
+            if let Some(d) = p::bool(v, "popDeleteWithTrash") {
+                c.pop_delete_with_trash = d;
+            }
         }
     } else if !c.is_api() && !c.is_calendar_only() {
         c.imap = server(v, "imap", &c.imap)?;

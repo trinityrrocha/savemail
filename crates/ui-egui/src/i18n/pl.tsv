@@ -898,6 +898,17 @@
 	This takes the place of everything MailCraft keeps in this browser now: its accounts, their settings and their mail. Each account's password is asked for again.	Spowoduje to zastąpienie wszystkiego, co MailCraft przechowuje teraz w tej przeglądarce: kont, ich ustawień i poczty. Hasło do każdego konta trzeba będzie podać ponownie.
 	Restore from a backup…	Przywróć z kopii zapasowej…
 	Restore from backup	Przywracanie z kopii zapasowej
+	Offline backup	Lokalna kopia zapasowa
+	Cloud backup	Kopia zapasowa w chmurze
+	Cloud account email	Adres e-mail konta w chmurze
+	Two-factor code (if required)	Kod uwierzytelniania dwuskładnikowego (jeśli wymagany)
+	Download backup	Pobierz kopię zapasową
+	Sign in to OneDrive	Zaloguj się do OneDrive
+	Downloading backup…	Pobieranie kopii zapasowej…
+	Backup verified and ready to restore	Kopia sprawdzona i gotowa do przywrócenia
+	Uploading backup…	Przesyłanie kopii zapasowej…
+	Backup uploaded	Kopia zapasowa przesłana
+	IMAP is disabled.	IMAP jest wyłączony.
 	The two passwords aren't the same.	Hasła nie są takie same.
 	Save backup	Zapisz kopię zapasową
 	The file can't be opened without this password: MailCraft can't recover it.	Bez tego hasła nie można otworzyć pliku: MailCraft nie może go odzyskać.

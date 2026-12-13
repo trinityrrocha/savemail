@@ -72,6 +72,34 @@ fn inbox(uid: u32) -> MessageKey {
     MessageKey { account: "a1".into(), folder: "INBOX".into(), validity: 1, uid }
 }
 
+#[test]
+fn cloud_mailbox_snapshot_can_be_imported_without_changing_its_source() {
+    let t = temp("cloud-snapshot");
+    let original = packed_store(&t);
+    let key = inbox(1);
+    original
+        .save_folders("a1", &[mailcraft_model::Folder { path: "INBOX".into(), role: mailcraft_model::FolderRole::Inbox, ..Default::default() }])
+        .unwrap();
+    original.write_body(&key, b"Subject: backup\r\n\r\nfirst version").unwrap();
+    let mut inbox = original.load_folder("a1", "INBOX").unwrap();
+    inbox.validity = 1;
+    inbox.messages.push(Summary { key: key.clone(), subject: "backup".into(), ..Default::default() }.into());
+    original.save_folder("a1", "INBOX", &inbox).unwrap();
+    let seen = serde_json::json!({"uid-1": {"at": 100, "gone": false}});
+    original.save_account_doc("a1", "pop-state.json", &seen).unwrap();
+    let backup = t.join("archive.mailcraft");
+    original.snapshot_mailbox("a1", &backup).unwrap();
+    original.write_body(&key, b"Subject: backup\r\n\r\nsecond version").unwrap();
+    assert!(original.snapshot_mailbox("a1", &backup).is_err(), "an existing backup cannot be overwritten");
+
+    let restored = Store::open_packed(t.join("restored"), t.join("Restored Files")).unwrap();
+    restored.save_accounts(&[account("a1", "zoe@studio.example")]).unwrap();
+    restored.import_data_file("a1", &backup).unwrap();
+    assert_eq!(restored.read_body(&key).unwrap(), b"Subject: backup\r\n\r\nfirst version");
+    assert_eq!(restored.load_account_doc::<serde_json::Value>("a1", "pop-state.json").unwrap(), seen);
+    assert_eq!(original.read_body(&key).unwrap(), b"Subject: backup\r\n\r\nsecond version");
+}
+
 /// Mail text of about `n` bytes (compresses well).
 fn text(n: usize, seed: u64) -> Vec<u8> {
     format!("Subject: note {seed}\r\n\r\n").bytes().chain(b"the figures for the quarter are in ".iter().copied().cycle().take(n)).collect()

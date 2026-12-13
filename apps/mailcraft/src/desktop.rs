@@ -5,6 +5,7 @@
 use super::*;
 
 pub(crate) mod agents;
+mod backups;
 pub(crate) mod boot;
 pub(crate) mod fonts;
 mod lanes;
@@ -35,6 +36,7 @@ impl Backend for PoolBackend {
 
 #[derive(Default)]
 pub(crate) struct Desktop {
+    pub(crate) backups: backups::Transfers,
     /// Video frames being made, a few at a time.
     pub(crate) frames: video_frames::VideoFrames,
     /// The data files' folder in use, and the app folder whose data files can be moved (`None`
@@ -108,6 +110,28 @@ fn words(english: &str) -> String {
 }
 
 impl Services for Desktop {
+    fn download_mailbox(&mut self, login: mailcraft_ui_egui::CloudLogin, ctx: egui::Context) -> Result<(), String> {
+        let root = self.root.clone().ok_or_else(|| "the MailCraft data folder is unavailable".to_string())?;
+        self.backups.download(login, root, ctx)
+    }
+
+    fn take_downloaded_mailbox(&mut self) -> Option<(String, Result<mailcraft_ui_egui::DownloadedMailbox, String>)> {
+        self.backups.take_download()
+    }
+
+    fn upload_mailbox(
+        &mut self,
+        login: mailcraft_ui_egui::CloudLogin,
+        store: Store,
+        account: mailcraft_engine::model::AccountConfig,
+        ctx: egui::Context,
+    ) -> Result<(), String> {
+        self.backups.upload(login, store, account, ctx)
+    }
+
+    fn take_uploaded_mailbox(&mut self) -> Option<Result<(), String>> {
+        self.backups.take_upload()
+    }
     fn own_title_bar(&self) -> bool {
         self.own_title_bar
     }

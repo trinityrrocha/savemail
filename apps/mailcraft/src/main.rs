@@ -650,6 +650,9 @@ fn run(options: eframe::NativeOptions, started: Started) -> eframe::Result {
                 app.set_organisation(organisation.clone(), org_logo.clone());
                 desktop::start::commands(&mut app, &args);
                 handed.give(&mut app);
+                if !sample && app.session.accounts.is_empty() && app.ui.dialog.is_none() {
+                    app.ui.dialog = Some(mailcraft_ui_egui::Dialog::add_account());
+                }
                 // From here the open message's body is read and parsed on a thread of its own (the
                 // commands above answered at once, as they do in the CLI).
                 app.defer_bodies();

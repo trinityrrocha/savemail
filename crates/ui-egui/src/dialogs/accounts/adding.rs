@@ -9,6 +9,125 @@ use super::*;
 use mailcraft_engine::ProviderServers;
 use mailcraft_engine::model::ServerConfig;
 
+pub(super) fn pop_setup(ui: &mut Ui, f: &mut AccountForm, s: &Session, t: &Tokens, acts: &mut Vec<Action>) -> bool {
+    ui.set_width(crate::sizes::DIALOG_M);
+    title(ui, t, "Add an email account");
+    let w = ui.available_width();
+    let h = crate::sizes::CONTROL_H;
+    let running = f.check.running(s);
+    if let Some((checked, params)) = f.check.fresh(s)
+        && checked.passed()
+    {
+        acts.push(Action::Submit("account.add", params));
+    }
+    let said = f.check.said(s, false);
+    ui.add_enabled_ui(!running && !f.cloud_downloading, |ui| {
+        field_label(ui, "Email address");
+        if ui.add_sized([w, h], crate::widgets::line_edit(&mut f.email).hint_text(tl!("you@example.com"))).changed() {
+            f.cloud_database = None;
+        }
+        ui.add_space(6.0);
+        field_label(ui, "Password");
+        widgets::password_field(ui, &mut f.password, "");
+        checking::under(ui, t, &said, Field::Password);
+        if let Some(host) = Session::pop_setup_host(&f.email) {
+            ui.label(RichText::new(format!("{host} · POP3 995 · SMTP 465 · SSL/TLS")).color(t.dim).small());
+        }
+        ui.add_space(10.0);
+        field_label(ui, "Data files");
+        ui.radio_value(&mut f.restore, false, tl!("New data file"));
+        ui.radio_value(&mut f.restore, true, tl!("Restore from backup"));
+        if f.restore {
+            ui.radio_value(&mut f.restore_cloud, false, tl!("Offline backup"));
+            ui.radio_value(&mut f.restore_cloud, true, tl!("Cloud backup"));
+            if f.restore_cloud {
+                cloud_restore_fields(ui, f, acts);
+            } else if widgets::field_and_button(ui, &mut f.pst, ".mailcraft / .pst", tl!("Browse…")) {
+                acts.push(Action::PickAccountDataFile);
+            }
+        }
+    });
+    for field in [Field::Incoming, Field::Outgoing] {
+        checking::under(ui, t, &said, field);
+    }
+    if let Some(error) = &f.error {
+        crate::dialogs::field_error(ui, t, error);
+    }
+    let backup_ready = !f.restore || (f.restore_cloud && f.cloud_database.is_some()) || (!f.restore_cloud && !f.pst.trim().is_empty());
+    let ready = Session::pop_setup_host(&f.email).is_some() && !f.password.is_empty() && backup_ready && !running && !f.cloud_downloading;
+    let (ok, cancel) = buttons(ui, t, "Connect", ready);
+    if ok {
+        let mut params = json!({ "email": f.email.trim(), "password": f.password, "pop": true });
+        if f.restore && f.restore_cloud {
+            if let Some((path, days)) = &f.cloud_database {
+                params["pst"] = json!(path);
+                params["popRestoreDays"] = json!(days);
+            }
+        } else if f.restore {
+            params["pst"] = json!(f.pst.trim());
+        }
+        f.error = None;
+        if f.restore {
+            acts.push(Action::Submit("account.add", params));
+        } else {
+            f.check.ask(s, params, acts);
+        }
+    }
+    !cancel
+}
+
+fn cloud_restore_fields(ui: &mut Ui, f: &mut AccountForm, acts: &mut Vec<Action>) {
+    let changed = cloud_login_fields(ui, &mut f.cloud);
+    if changed {
+        f.cloud_database = None;
+    }
+    let ready = Session::pop_setup_host(&f.email).is_some() && f.cloud.ready();
+    let label = if f.cloud.provider == crate::CloudProvider::Mega { tl!("Download backup") } else { tl!("Sign in to OneDrive") };
+    if ui.add_enabled(ready, egui::Button::new(label)).clicked() {
+        acts.push(Action::DownloadMailbox(f.cloud.take_login(&f.email), ui.ctx().clone()));
+    }
+    if f.cloud_downloading {
+        ui.label(tl!("Downloading backup…"));
+    } else if f.cloud_database.is_some() {
+        ui.label(tl!("Backup verified and ready to restore"));
+    }
+}
+
+pub(super) fn cloud_login_fields(ui: &mut Ui, f: &mut CloudForm) -> bool {
+    use crate::CloudProvider;
+    let changed = ui
+        .horizontal(|ui| {
+            ui.radio_value(&mut f.provider, CloudProvider::OneDrive, "OneDrive").changed()
+                | ui.radio_value(&mut f.provider, CloudProvider::Mega, "MEGA").changed()
+        })
+        .inner;
+    field_label(ui, "Cloud account email");
+    let edited = ui.add_sized([ui.available_width(), crate::sizes::CONTROL_H], crate::widgets::line_edit(&mut f.login)).changed();
+    if f.provider == CloudProvider::Mega {
+        field_label(ui, "Password");
+        widgets::password_field(ui, &mut f.password.0, "");
+        field_label(ui, "Two-factor code (if required)");
+        widgets::password_field(ui, &mut f.otp.0, "");
+    }
+    changed || edited
+}
+
+impl CloudForm {
+    pub(super) fn ready(&self) -> bool {
+        !self.login.trim().is_empty() && (self.provider != crate::CloudProvider::Mega || !self.password.0.is_empty())
+    }
+
+    pub(super) fn take_login(&mut self, mailbox: &str) -> crate::CloudLogin {
+        crate::CloudLogin {
+            provider: self.provider,
+            mailbox: mailbox.trim().to_string(),
+            login: self.login.trim().to_string(),
+            password: std::mem::take(&mut self.password.0),
+            otp: std::mem::take(&mut self.otp.0),
+        }
+    }
+}
+
 pub(super) fn add_account(ui: &mut Ui, f: &mut AccountForm, s: &Session, t: &Tokens, acts: &mut Vec<Action>) -> bool {
     ui.set_width(crate::sizes::DIALOG_M);
     title(ui, t, "Add an email account");

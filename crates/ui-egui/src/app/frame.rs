@@ -41,6 +41,26 @@ impl MailApp {
         // window draws no frame, and mail that came meanwhile was neither shown in the title
         // nor announced until the window was opened again (issue #68).
         self.pump();
+        if let Some((email, result)) = self.services.take_downloaded_mailbox()
+            && let Some(Dialog::AddAccount(form)) = self.ui.dialog.as_mut()
+            && form.cloud_downloading
+            && form.email.trim().eq_ignore_ascii_case(&email)
+        {
+            form.cloud_downloading = false;
+            match result {
+                Ok(backup) => form.cloud_database = Some((backup.path.to_string_lossy().into_owned(), backup.retention_days)),
+                Err(error) => form.error = Some(error),
+            }
+        }
+        if let Some(result) = self.services.take_uploaded_mailbox() {
+            if let Some(Dialog::EditAccount(form)) = self.ui.dialog.as_mut() {
+                form.cloud_uploading = false;
+            }
+            match result {
+                Ok(()) => self.session.notice(tl!("Backup uploaded"), false),
+                Err(error) => self.session.notice(error, true),
+            }
+        }
         // A notification clicked (issue #273), here or as its link handed over from the
         // notification centre: MailCraft comes forward, at the message it named, minimized or in
         // the notification area too.

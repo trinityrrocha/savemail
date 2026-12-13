@@ -898,6 +898,17 @@
 	This takes the place of everything MailCraft keeps in this browser now: its accounts, their settings and their mail. Each account's password is asked for again.	Questo sostituisce tutto ciò che MailCraft conserva ora in questo browser: gli account, le loro impostazioni e la loro posta. La password di ogni account verrà chiesta di nuovo.
 	Restore from a backup…	Ripristina da un backup…
 	Restore from backup	Ripristina da backup
+	Offline backup	Backup locale
+	Cloud backup	Backup nel cloud
+	Cloud account email	Email dell’account cloud
+	Two-factor code (if required)	Codice a due fattori (se richiesto)
+	Download backup	Scarica backup
+	Sign in to OneDrive	Accedi a OneDrive
+	Downloading backup…	Download del backup…
+	Backup verified and ready to restore	Backup verificato e pronto per il ripristino
+	Uploading backup…	Caricamento del backup…
+	Backup uploaded	Backup caricato
+	IMAP is disabled.	IMAP è disattivato.
 	The two passwords aren't the same.	Le due password non coincidono.
 	Save backup	Salva backup
 	The file can't be opened without this password: MailCraft can't recover it.	Il file non si può aprire senza questa password: MailCraft non può recuperarla.

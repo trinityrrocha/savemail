@@ -18,6 +18,7 @@ pub(crate) struct Made {
 /// The session over `store`, as MailCraft opens with it (made on the `data-open` thread).
 pub(crate) fn session(store: Option<Store>, Made { clock, portable, build_sha }: Made) -> Session {
     let mut session = Session::open(store, clock);
+    session.enable_pop_setup();
     session.oauth_available = mailcraft_net::oauth::available();
     // S/MIME signers are trusted through the roots this computer trusts.
     session.set_trust_roots(mailcraft_net::trust_roots());

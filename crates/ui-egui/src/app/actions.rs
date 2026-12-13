@@ -202,6 +202,8 @@ pub enum Action {
     ActivityPanel,
     /// Choose an existing data file for the account being added (its mail comes in first).
     PickAccountDataFile,
+    DownloadMailbox(crate::CloudLogin, egui::Context),
+    UploadMailbox(String, crate::CloudLogin, egui::Context),
     /// An action from a message's own window, on that message (its attachments, Save As, Print).
     InWindow(MessageKey, Box<Action>),
     /// The window of a message goes on so many messages in the list (issue #391): the next, or
@@ -449,6 +451,8 @@ impl MailApp {
             Action::SignInAgain(id) => self.sign_in_again(&id),
             // Data files and the data folder (`actions/data_files.rs`).
             Action::PickAccountDataFile => self.pick_account_data_file(),
+            Action::DownloadMailbox(login, ctx) => self.download_mailbox(login, ctx),
+            Action::UploadMailbox(account, login, ctx) => self.upload_mailbox(&account, login, ctx),
             Action::OpenMailFile => self.open_mail_file(),
             Action::OpenDataFile => self.open_data_file(),
             Action::NewDataFile => self.new_data_file(),

@@ -909,6 +909,17 @@ month	May	مايو
 	This takes the place of everything MailCraft keeps in this browser now: its accounts, their settings and their mail. Each account's password is asked for again.	يحل هذا محل كل ما يحتفظ به MailCraft في هذا المتصفح الآن: حساباته وإعداداتها وبريدها. ستُطلب كلمة مرور كل حساب من جديد.
 	Restore from a backup…	استعادة من نسخة احتياطية…
 	Restore from backup	الاستعادة من نسخة احتياطية
+	Offline backup	نسخة احتياطية محلية
+	Cloud backup	نسخة احتياطية سحابية
+	Cloud account email	بريد الحساب السحابي
+	Two-factor code (if required)	رمز المصادقة الثنائية (عند الحاجة)
+	Download backup	تنزيل النسخة الاحتياطية
+	Sign in to OneDrive	تسجيل الدخول إلى OneDrive
+	Downloading backup…	جارٍ تنزيل النسخة الاحتياطية…
+	Backup verified and ready to restore	تم التحقق من النسخة وهي جاهزة للاستعادة
+	Uploading backup…	جارٍ رفع النسخة الاحتياطية…
+	Backup uploaded	تم رفع النسخة الاحتياطية
+	IMAP is disabled.	IMAP معطّل.
 	The two passwords aren't the same.	كلمتا المرور غير متطابقتين.
 	Save backup	حفظ النسخة الاحتياطية
 	The file can't be opened without this password: MailCraft can't recover it.	لا يمكن فتح الملف بدون كلمة المرور هذه: لا يستطيع MailCraft استعادتها.

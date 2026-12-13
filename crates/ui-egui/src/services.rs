@@ -149,6 +149,26 @@ pub enum Picked {
     ContactPicture,
 }
 
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum CloudProvider {
+    #[default]
+    OneDrive,
+    Mega,
+}
+
+pub struct CloudLogin {
+    pub provider: CloudProvider,
+    pub mailbox: String,
+    pub login: String,
+    pub password: String,
+    pub otp: String,
+}
+
+pub struct DownloadedMailbox {
+    pub path: std::path::PathBuf,
+    pub retention_days: u32,
+}
+
 /// What becomes of the window when it's closed and MailCraft is kept running.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum KeptOnClose {
@@ -163,6 +183,24 @@ pub enum KeptOnClose {
 pub trait Services: Sendable {
     /// Unix seconds and the local UTC offset in seconds.
     fn clock(&self) -> (i64, i32);
+    fn download_mailbox(&mut self, _login: CloudLogin, _wake: egui::Context) -> Result<(), String> {
+        Err("cloud restore requires the desktop application".into())
+    }
+    fn take_downloaded_mailbox(&mut self) -> Option<(String, Result<DownloadedMailbox, String>)> {
+        None
+    }
+    fn upload_mailbox(
+        &mut self,
+        _login: CloudLogin,
+        _store: mailcraft_engine::store::Store,
+        _account: mailcraft_engine::model::AccountConfig,
+        _wake: egui::Context,
+    ) -> Result<(), String> {
+        Err("cloud backup requires the desktop application".into())
+    }
+    fn take_uploaded_mailbox(&mut self) -> Option<Result<(), String>> {
+        None
+    }
     /// Whether the window has no title bar of the system's and MailCraft's top bar is its title
     /// bar, with the window's buttons, its drag and its resize edges (Windows; issue #22).
     fn own_title_bar(&self) -> bool {

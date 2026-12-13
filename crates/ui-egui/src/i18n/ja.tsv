@@ -901,6 +901,17 @@ month	May	5月
 	This takes the place of everything MailCraft keeps in this browser now: its accounts, their settings and their mail. Each account's password is asked for again.	MailCraft が現在このブラウザーに保持しているすべて (アカウント、その設定、メール) がこれに置き換わります。各アカウントのパスワードをもう一度求められます。
 	Restore from a backup…	バックアップから復元…
 	Restore from backup	バックアップから復元
+	Offline backup	オフラインバックアップ
+	Cloud backup	クラウドバックアップ
+	Cloud account email	クラウドアカウントのメールアドレス
+	Two-factor code (if required)	2 要素認証コード（必要な場合）
+	Download backup	バックアップをダウンロード
+	Sign in to OneDrive	OneDrive にサインイン
+	Downloading backup…	バックアップをダウンロード中…
+	Backup verified and ready to restore	バックアップを確認しました。復元できます
+	Uploading backup…	バックアップをアップロード中…
+	Backup uploaded	バックアップをアップロードしました
+	IMAP is disabled.	IMAP は無効です。
 	The two passwords aren't the same.	2 つのパスワードが一致しません。
 	Save backup	バックアップを保存
 	The file can't be opened without this password: MailCraft can't recover it.	このパスワードがないとファイルは開けません。MailCraft では復元できません。

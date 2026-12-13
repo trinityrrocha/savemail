@@ -3,6 +3,47 @@
 use super::*;
 
 #[test]
+fn desktop_pop_setup_enforces_servers_and_retention() {
+    let mut s = Session::open(None, mailcraft_model::dates::Clock::new(NOW, 0));
+    s.enable_pop_setup();
+    assert_eq!(Session::pop_setup_host(" sales@EXAMPLE.COM.BR ").as_deref(), Some("mail.example.com.br"));
+    assert_eq!(Session::pop_setup_host("sales@example.com").as_deref(), Some("mail.example.com"));
+    assert!(Session::pop_setup_host("sales@example.com:995").is_none());
+    let id = s.run("account.add", &json!({ "email": "sales@example.com", "password": "pw" })).unwrap()["account"].as_str().unwrap().to_string();
+    let c = &s.account(&id).unwrap().config;
+    let pop = c.pop.as_ref().unwrap();
+    assert_eq!((pop.host.as_str(), pop.port, pop.security), ("mail.example.com", 995, mailcraft_model::Security::Tls));
+    assert_eq!((c.smtp.host.as_str(), c.smtp.port, c.smtp.security), ("mail.example.com", 465, mailcraft_model::Security::Tls));
+    assert_eq!(c.pop_keep_days, Some(30));
+    for days in [0, 31] {
+        assert!(s.run("account.update", &json!({ "account": id, "popKeepDays": days })).is_err());
+    }
+    s.run("account.update", &json!({ "account": id, "popKeepDays": 1, "popDelete": true, "popDeleteWithTrash": true })).unwrap();
+    let c = &s.account(&id).unwrap().config;
+    assert_eq!(c.pop_keep_days, Some(1));
+    assert!(!c.pop_delete && !c.pop_delete_with_trash);
+}
+
+#[test]
+fn desktop_pop_setup_waits_when_the_backup_failed_to_restore() {
+    let store = temp("pop-restore-held");
+    let mut s = Session::open(Some(store), mailcraft_model::dates::Clock::new(NOW, 0));
+    let imap = s.run("account.add", &json!({ "email": "pop-check@example.org", "password": "pw" })).unwrap()["account"].as_str().unwrap().to_string();
+    s.enable_pop_setup();
+    assert!(s.take_jobs().iter().all(|job| !matches!(job, Job::Start { account, .. } if account.id == imap)));
+    let id = s
+        .run("account.add", &json!({ "email": "sales@example.org", "password": "pw", "pst": "backup.mailcraft", "popRestoreDays": 12 }))
+        .unwrap()["account"]
+        .as_str()
+        .unwrap()
+        .to_string();
+    assert_eq!(s.account(&id).unwrap().config.pop_keep_days, Some(12));
+    assert!(matches!(s.take_jobs().as_slice(), [Job::ImportPst { .. }]));
+    s.apply(Event::Imported { account: id, messages: 0, skipped: 0, done: true, error: Some("bad backup".into()), report: None });
+    assert!(s.take_jobs().iter().all(|job| !matches!(job, Job::Start { .. })));
+}
+
+#[test]
 fn pop_accounts_download_and_can_start_from_a_data_file() {
     let store = temp("pop-account");
     let mut s = Session::open(Some(store), mailcraft_model::dates::Clock::new(NOW, 0));

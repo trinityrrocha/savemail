@@ -536,6 +536,8 @@ pub struct Session {
     pub portable: bool,
     /// Only JMAP accounts can be added (the browser, which can't open IMAP or SMTP connections).
     pub jmap_only: bool,
+    /// The desktop POP setup and its mandatory server retention policy.
+    pub pop_setup: bool,
     /// The fonts PDFs embed (regular, bold): the system's, set by the app.
     pub print_fonts: Option<(Vec<u8>, Option<Vec<u8>>)>,
     /// The fonts a PDF draws what those don't have with, as the window does (issue #291).
@@ -681,7 +683,16 @@ impl Session {
 
     /// Jobs for the network layer, oldest first.
     pub fn take_jobs(&mut self) -> Vec<Job> {
-        let jobs = std::mem::take(&mut self.jobs);
+        let mut jobs = std::mem::take(&mut self.jobs);
+        if self.pop_setup {
+            jobs.retain_mut(|job| match job {
+                Job::Start { account, .. } | Job::CheckAccount { account, .. } | Job::SignIn { account, .. } => {
+                    accounts::require_pop_retention(account);
+                    !account.is_imap()
+                }
+                _ => true,
+            });
+        }
         // As the organisation allows them (issue #245); without its rules, as they are.
         if !self.org.require_encryption && !self.org.no_certificate_exceptions {
             return jobs;

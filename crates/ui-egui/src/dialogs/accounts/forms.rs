@@ -40,6 +40,12 @@ pub struct AccountForm {
     pub pst: String,
     /// Its part of the form opened.
     pub pst_open: bool,
+    /// The new account will be filled from a backup before it connects.
+    pub restore: bool,
+    pub restore_cloud: bool,
+    pub cloud: CloudForm,
+    pub cloud_downloading: bool,
+    pub cloud_database: Option<(String, u32)>,
     /// Keep none of its mail on this computer (issue #4; not for POP). Until it's chosen, as
     /// MailCraft runs: on when portable.
     pub online_only: Option<bool>,
@@ -58,6 +64,14 @@ pub struct AccountForm {
     pub found_carddav: String,
     /// Its settings checked before it's added (Connect).
     pub check: Check,
+}
+
+#[derive(Clone, Debug, Default)]
+pub struct CloudForm {
+    pub provider: crate::CloudProvider,
+    pub login: String,
+    pub password: mailcraft_engine::model::job::Secret,
+    pub otp: mailcraft_engine::model::job::Secret,
 }
 
 /// The kind of mail server an account added here works with.
@@ -216,6 +230,17 @@ impl Default for PopKeep {
 }
 
 impl PopKeep {
+    pub(crate) fn retention_ui(&mut self, ui: &mut Ui) {
+        let mut days = self.days().clamp(1, 30);
+        ui.horizontal(|ui| {
+            ui.label(tl!("Remove it from the server after"));
+            ui.add(egui::DragValue::new(&mut days).range(1..=30));
+            ui.label(tl!("days"));
+        });
+        self.days = days.to_string();
+        (self.keep, self.for_days, self.until_deleted) = (true, true, false);
+    }
+
     pub(crate) fn of(c: &AccountConfig) -> PopKeep {
         PopKeep {
             keep: !c.pop_delete,
@@ -392,6 +417,9 @@ pub struct EditForm {
     /// Changed servers checked before they're saved (Save), and what they were when it opened.
     pub check: Check,
     pub original: serde_json::Value,
+    pub cloud: CloudForm,
+    pub cloud_open: bool,
+    pub cloud_uploading: bool,
 }
 
 impl EditForm {

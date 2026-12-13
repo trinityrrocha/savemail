@@ -430,7 +430,7 @@ impl Session {
         }
         self.compaction_holds_import(account)?;
         // MailCraft's own file is the account's where it is; copied in only when it can't be.
-        if in_place::is_own(path) {
+        if !self.pop_setup && in_place::is_own(path) {
             match self.use_in_place(account, path) {
                 Ok(used) => return Ok(used),
                 Err(why) => {
@@ -578,6 +578,14 @@ impl Session {
         }
         if report.is_some_and(|r| r.stopped == Some(StopHow::Cancel)) && (error.is_none() || came_in) {
             self.import_cancelled(account, &name, messages, report);
+            return;
+        }
+        if self.pop_setup
+            && self.held.contains_key(account)
+            && let Some(e) = &error
+        {
+            self.import_waits(account);
+            self.notice(format!("The backup of {name} could not be restored ({e})"), true);
             return;
         }
         // An account that was waiting for its data file connects now.

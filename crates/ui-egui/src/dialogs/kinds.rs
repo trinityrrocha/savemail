@@ -317,6 +317,9 @@ impl Dialog {
             error: None,
             check: Check::default(),
             original: serde_json::Value::Null,
+            cloud: Default::default(),
+            cloud_open: false,
+            cloud_uploading: false,
         };
         // What its servers are, to check only what's changed before it's saved.
         f.original = f.server_params();

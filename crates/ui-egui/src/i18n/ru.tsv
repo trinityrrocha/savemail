@@ -898,6 +898,17 @@
 	This takes the place of everything MailCraft keeps in this browser now: its accounts, their settings and their mail. Each account's password is asked for again.	Это заменит всё, что MailCraft сейчас хранит в этом браузере: учётные записи, их настройки и почту. Пароль каждой учётной записи будет запрошен снова.
 	Restore from a backup…	Восстановить из резервной копии…
 	Restore from backup	Восстановление из резервной копии
+	Offline backup	Локальная резервная копия
+	Cloud backup	Резервная копия в облаке
+	Cloud account email	Электронная почта облачной учётной записи
+	Two-factor code (if required)	Код двухфакторной аутентификации (при необходимости)
+	Download backup	Скачать резервную копию
+	Sign in to OneDrive	Войти в OneDrive
+	Downloading backup…	Скачивание резервной копии…
+	Backup verified and ready to restore	Резервная копия проверена и готова к восстановлению
+	Uploading backup…	Загрузка резервной копии в облако…
+	Backup uploaded	Резервная копия загружена
+	IMAP is disabled.	IMAP отключён.
 	The two passwords aren't the same.	Пароли не совпадают.
 	Save backup	Сохранить копию
 	The file can't be opened without this password: MailCraft can't recover it.	Без этого пароля файл не открыть: MailCraft не может его восстановить.

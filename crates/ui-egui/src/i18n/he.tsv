@@ -900,6 +900,17 @@ month	May	מאי
 	This takes the place of everything MailCraft keeps in this browser now: its accounts, their settings and their mail. Each account's password is asked for again.	פעולה זו מחליפה את כל מה ש־MailCraft שומר כעת בדפדפן זה: החשבונות, ההגדרות שלהם והדואר שלהם. הסיסמה של כל חשבון תתבקש שוב.
 	Restore from a backup…	שחזור מגיבוי…
 	Restore from backup	שחזור מגיבוי
+	Offline backup	גיבוי מקומי
+	Cloud backup	גיבוי בענן
+	Cloud account email	כתובת דוא״ל של חשבון הענן
+	Two-factor code (if required)	קוד אימות דו־שלבי (במידת הצורך)
+	Download backup	הורדת גיבוי
+	Sign in to OneDrive	כניסה ל-OneDrive
+	Downloading backup…	הגיבוי יורד…
+	Backup verified and ready to restore	הגיבוי אומת ומוכן לשחזור
+	Uploading backup…	הגיבוי מועלה…
+	Backup uploaded	הגיבוי הועלה
+	IMAP is disabled.	IMAP מושבת.
 	The two passwords aren't the same.	שתי הסיסמאות אינן זהות.
 	Save backup	שמור גיבוי
 	The file can't be opened without this password: MailCraft can't recover it.	אי אפשר לפתוח את הקובץ בלי הסיסמה הזו: MailCraft אינו יכול לשחזר אותה.

@@ -88,6 +88,7 @@ pub(crate) fn lock<T>(m: &std::sync::Mutex<T>) -> std::sync::MutexGuard<'_, T> {
 }
 use icons::Icon;
 pub use services::{Backend, InstallAsks, KeptOnClose, Lane, NullBackend, NullServices, Picked, Printed, Services, UpdateOutcome, UpdateState, Work};
+pub use services::{CloudLogin, CloudProvider, DownloadedMailbox};
 use theme::Tokens;
 
 /// How the app reads HTML from the clipboard, set once at start (the clipboard is the

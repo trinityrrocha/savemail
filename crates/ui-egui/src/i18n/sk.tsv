@@ -899,6 +899,17 @@
 	This takes the place of everything MailCraft keeps in this browser now: its accounts, their settings and their mail. Each account's password is asked for again.	Nahradí sa všetko, čo MailCraft teraz uchováva v tomto prehliadači: kontá, ich nastavenia a pošta. Heslo sa bude znova vyžadovať pri každom konte.
 	Restore from a backup…	Obnoviť zo zálohy…
 	Restore from backup	Obnoviť zo zálohy
+	Offline backup	Miestna záloha
+	Cloud backup	Záloha v cloude
+	Cloud account email	E-mail cloudového účtu
+	Two-factor code (if required)	Kód dvojfaktorového overenia (ak sa vyžaduje)
+	Download backup	Stiahnuť zálohu
+	Sign in to OneDrive	Prihlásiť sa do OneDrive
+	Downloading backup…	Sťahuje sa záloha…
+	Backup verified and ready to restore	Záloha je overená a pripravená na obnovenie
+	Uploading backup…	Nahráva sa záloha…
+	Backup uploaded	Záloha bola nahraná
+	IMAP is disabled.	IMAP je vypnutý.
 	The two passwords aren't the same.	Heslá sa nezhodujú.
 	Save backup	Uložiť zálohu
 	The file can't be opened without this password: MailCraft can't recover it.	Bez tohto hesla sa súbor nedá otvoriť: MailCraft ho nevie obnoviť.

@@ -3,6 +3,29 @@
 use crate::*;
 
 impl MailApp {
+    pub(super) fn upload_mailbox(&mut self, account: &str, login: crate::CloudLogin, ctx: egui::Context) {
+        let available = self.session.store.clone().zip(self.session.account(account).map(|a| a.config.clone()));
+        let result = match available {
+            Some((store, config)) => self.services.upload_mailbox(login, store, config, ctx),
+            None => Err("the mailbox is unavailable".into()),
+        };
+        if let Some(Dialog::EditAccount(form)) = self.ui.dialog.as_mut() {
+            form.cloud_uploading = result.is_ok();
+            form.error = result.err();
+        }
+    }
+
+    pub(super) fn download_mailbox(&mut self, login: crate::CloudLogin, ctx: egui::Context) {
+        let Some(Dialog::AddAccount(form)) = self.ui.dialog.as_mut() else { return };
+        form.cloud_database = None;
+        form.error = None;
+        let result = self.services.download_mailbox(login, ctx);
+        if let Some(Dialog::AddAccount(form)) = self.ui.dialog.as_mut() {
+            form.cloud_downloading = result.is_ok();
+            form.error = result.err();
+        }
+    }
+
     pub(super) fn pick_account_data_file(&mut self) {
         if let Some(path) = self.services.pick_data_file()
             && let Some(dialogs::Dialog::AddAccount(f)) = self.ui.dialog.as_mut()

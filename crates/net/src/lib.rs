@@ -17,6 +17,7 @@
 #![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic, clippy::unimplemented, clippy::todo, clippy::unreachable)]
 
 pub mod autoconfig;
+pub mod cloud_backup;
 mod data_files;
 pub mod dns;
 mod exchange;
